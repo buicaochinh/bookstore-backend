@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["bookstore"]
+}
+
+model User {
+  id         String    @id @default(cuid())
+  email      String    @unique
+  username   String    @unique
+  password   String
+  firstName  String
+  lastName   String
+  phone      String?
+  avatar     String?
+  role       String    @default("user") // user, admin, moderator
+  status     String    @default("active") // active, inactive, suspended
+  isVerified Boolean   @default(false)
+  lastLogin  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@map("users")
+  @@schema("bookstore")
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  author      String
+  year        Int
+  isbn        String?  @unique
+  publisher   String?
+  language    String   @default("vi")
+  pages       Int?
+  format      String?  @default("paperback") // paperback, hardcover, ebook, audiobook
+  category    String?
+  tags        String[] // Mảng các tag
+  price       Float?
+  status      String   @default("available") // available, out_of_stock, discontinued
+  quantity    Int      @default(0)
+  coverImage  String?
+  pdfUrl      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("books")
+  @@schema("bookstore")
+}
